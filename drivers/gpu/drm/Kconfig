@@ -127,6 +127,10 @@ config DRM_I915_KMS
 	  the driver to bind to PCI devices, which precludes loading things
 	  like intelfb.
 
+config DRM_GLINT
+	tristate "Permedia (GLint) 3/4 driver"
+	depends on DRM && AGP
+
 config DRM_MGA
 	tristate "Matrox g200/g400"
 	depends on DRM && PCI
