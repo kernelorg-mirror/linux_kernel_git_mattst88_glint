@@ -598,8 +598,10 @@
 	{0x8086, 0x358e, PCI_ANY_ID, PCI_ANY_ID, 0, 0, 0}, \
 	{0, 0, 0}
 
-#define gamma_PCI_IDS \
-	{0x3d3d, 0x0008, PCI_ANY_ID, PCI_ANY_ID, 0, 0, 0}, \
+#define glint_PCI_IDS \
+	{0x3d3d, 0x000a, PCI_ANY_ID, PCI_ANY_ID, 0, 0, GLINT_R3}, \
+	{0x3d3d, 0x000d, PCI_ANY_ID, PCI_ANY_ID, 0, 0, GLINT_R4A}, \
+	{0x3d3d, 0x0011, PCI_ANY_ID, PCI_ANY_ID, 0, 0, GLINT_R4B}, \
 	{0, 0, 0}
 
 #define savage_PCI_IDS \
