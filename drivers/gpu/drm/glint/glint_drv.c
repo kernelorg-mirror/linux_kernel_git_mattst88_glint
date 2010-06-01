@@ -2,6 +2,13 @@
 #include "drm.h"
 
 #include "glint_drv.h"
+#include "glint_family.h"
+
+#include "drm_pciids.h"
+
+static struct pci_device_id pciidlist[] = {
+	glint_PCI_IDS
+};
 
 static int __init
 glint_init(void)
