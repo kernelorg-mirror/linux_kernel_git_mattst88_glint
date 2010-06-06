@@ -11,6 +11,21 @@
 #define DRIVER_MINOR		0
 #define DRIVER_PATCHLEVEL	0
 
+#define GLINT_INFO(fmt, arg...) DRM_INFO(DRIVER_NAME ": " fmt, ##arg)
+
+#include "glint.h"
+
+				/* glint_device.c */
+int glint_device_init(struct glint_device *gdev,
+		      struct drm_device *ddev,
+		      struct pci_dev *pdev,
+		      uint32_t flags);
+void glint_device_fini(struct glint_device *gdev);
+
+				/* glint_display.c */
+int glint_modeset_init(struct glint_device *gdev);
+void glint_modeset_fini(struct glint_device *gdev);
+
 				/* glint_irq.c */
 void glint_driver_irq_preinstall(struct drm_device *dev);
 int glint_driver_irq_postinstall(struct drm_device *dev);
