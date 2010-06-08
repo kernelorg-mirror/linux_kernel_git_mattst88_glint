@@ -12,6 +12,12 @@
 #define DRIVER_PATCHLEVEL	0
 
 #define GLINT_INFO(fmt, arg...) DRM_INFO(DRIVER_NAME ": " fmt, ##arg)
+#define GLINT_ERROR(fmt, arg...) DRM_ERROR(DRIVER_NAME ": " fmt, ##arg)
+
+#define RREG32(reg) ioread32(((void __iomem *)gdev->rmmio) + (reg))
+#define WREG32(reg, v) iowrite32(v, ((void __iomem *)gdev->rmmio) + (reg))
+
+#define MB (1024 * 1024)
 
 #include "glint.h"
 
