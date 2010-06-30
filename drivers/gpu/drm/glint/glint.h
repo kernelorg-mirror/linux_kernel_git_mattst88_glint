@@ -2,6 +2,7 @@
 #define __GLINT_H__
 
 #include "glint_family.h"
+#include "glint_mode.h"
 
 struct glint_mc {
 	resource_size_t			aper_size;
@@ -21,6 +22,9 @@ struct glint_device {
 	void				*rmmio;
 
 	struct glint_mc			mc;
+	struct glint_mode_info		mode_info;
+
+	int				num_crtc;
 };
 
 #endif				/* __GLINT_H__ */
