@@ -14,12 +14,19 @@
 #define GLINT_INFO(fmt, arg...) DRM_INFO(DRIVER_NAME ": " fmt, ##arg)
 #define GLINT_ERROR(fmt, arg...) DRM_ERROR(DRIVER_NAME ": " fmt, ##arg)
 
+#define GLINTFB_CONN_LIMIT 4
+
+#define RREG8(reg) ioread8(((void __iomem *)gdev->rmmio) + (reg))
+#define WREG8(reg, v) iowrite8(v, ((void __iomem *)gdev->rmmio) + (reg))
 #define RREG32(reg) ioread32(((void __iomem *)gdev->rmmio) + (reg))
 #define WREG32(reg, v) iowrite32(v, ((void __iomem *)gdev->rmmio) + (reg))
 
 #define MB (1024 * 1024)
 
 #include "glint.h"
+
+				/* glint_crtc.c */
+void glint_crtc_init(struct drm_device *dev, int index);
 
 				/* glint_device.c */
 int glint_device_init(struct glint_device *gdev,

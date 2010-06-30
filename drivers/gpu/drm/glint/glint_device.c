@@ -83,6 +83,7 @@ int glint_device_init(struct glint_device *gdev,
 	gdev->ddev = ddev;
 	gdev->pdev = pdev;
 	gdev->flags = flags;
+	gdev->num_crtc = 2;
 
 	/* Registers mapping */
 	/* TODO: block userspace mapping of io register */
