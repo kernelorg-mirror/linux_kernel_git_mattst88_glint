@@ -35,6 +35,9 @@
 				/* glint_crtc.c */
 void glint_crtc_init(struct drm_device *dev, int index);
 
+				/* glint_dac.c */
+struct drm_encoder *glint_dac_init(struct drm_device *dev);
+
 				/* glint_device.c */
 int glint_device_init(struct glint_device *gdev,
 		      struct drm_device *ddev,

@@ -10,6 +10,7 @@
 #define GLINT_DPMS_CLEARED (-1)
 
 #define to_glint_crtc(x) container_of(x, struct glint_crtc, base)
+#define to_glint_encoder(x) container_of(x, struct glint_encoder, base)
 
 struct glint_crtc {
 	struct drm_crtc			base;
@@ -22,6 +23,11 @@ struct glint_crtc {
 struct glint_mode_info {
 	bool				mode_config_initialized;
 	struct glint_crtc		*crtcs[2]; /* FIXME: how many CRTCs? */
+};
+
+struct glint_encoder {
+	struct drm_encoder		base;
+	int				last_dpms;
 };
 
 #endif				/* __GLINT_MODE_H__ */

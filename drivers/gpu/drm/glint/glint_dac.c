@@ -1,0 +1,94 @@
+#include "drmP.h"
+#include "drm.h"
+#include "drm_crtc_helper.h"
+
+#include <video/pm3fb.h>
+
+#include "glint.h"
+#include "glint_drv.h"
+#include "glint_mode.h"
+
+static void glint_dac_dpms(struct drm_encoder *encoder, int mode)
+{
+	struct drm_device *dev = encoder->dev;
+	struct glint_device *gdev = dev->dev_private;
+	struct glint_encoder *glint_encoder = to_glint_encoder(encoder);
+
+	if (mode == glint_encoder->last_dpms) /* Don't do unnecesary mode changes. */
+		return;
+
+	glint_encoder->last_dpms = mode;
+
+	switch (mode) {
+	case DRM_MODE_DPMS_STANDBY:
+	case DRM_MODE_DPMS_SUSPEND:
+	case DRM_MODE_DPMS_OFF:
+		WREG_DAC(PM3RD_DACControl, PM3RD_DACControl_DAC_POWER_OFF);
+		break;
+	case DRM_MODE_DPMS_ON:
+		WREG_DAC(PM3RD_DACControl, PM3RD_DACControl_DAC_POWER_OFF);
+		break;
+	}
+}
+
+static bool glint_dac_mode_fixup(struct drm_encoder *encoder,
+				 struct drm_display_mode *mode,
+				 struct drm_display_mode *adjusted_mode)
+{
+	return true;
+}
+
+static void glint_dac_mode_set(struct drm_encoder *encoder,
+			       struct drm_display_mode *mode,
+			       struct drm_display_mode *adjusted_mode)
+{
+
+}
+
+static void glint_dac_prepare(struct drm_encoder *encoder)
+{
+	glint_dac_dpms(encoder, DRM_MODE_DPMS_OFF);
+}
+
+static void glint_dac_commit(struct drm_encoder *encoder)
+{
+	glint_dac_dpms(encoder, DRM_MODE_DPMS_ON);
+}
+
+void glint_encoder_destroy(struct drm_encoder *encoder)
+{
+	struct glint_encoder *glint_encoder = to_glint_encoder(encoder);
+	drm_encoder_cleanup(encoder);
+	kfree(glint_encoder);
+}
+
+static const struct drm_encoder_helper_funcs glint_dac_helper_funcs = {
+	.dpms = glint_dac_dpms,
+	.mode_fixup = glint_dac_mode_fixup,
+	.mode_set = glint_dac_mode_set,
+	.prepare = glint_dac_prepare,
+	.commit = glint_dac_commit,
+};
+
+static const struct drm_encoder_funcs glint_dac_encoder_funcs = {
+	.destroy = glint_encoder_destroy,
+};
+
+struct drm_encoder *glint_dac_init(struct drm_device *dev)
+{
+	struct drm_encoder *encoder;
+	struct glint_encoder *glint_encoder;
+
+	glint_encoder = kzalloc(sizeof(struct glint_encoder), GFP_KERNEL);
+	if (!glint_encoder)
+		return NULL;
+
+	glint_encoder->last_dpms = GLINT_DPMS_CLEARED;
+	encoder = &glint_encoder->base;
+	encoder->possible_crtcs = 0x1;
+
+	drm_encoder_init(dev, encoder, &glint_dac_encoder_funcs, DRM_MODE_ENCODER_DAC);
+	drm_encoder_helper_add(encoder, &glint_dac_helper_funcs);
+
+	return encoder;
+}
