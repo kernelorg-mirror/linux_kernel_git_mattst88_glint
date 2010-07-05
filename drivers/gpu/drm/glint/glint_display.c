@@ -7,6 +7,7 @@
 
 int glint_modeset_init(struct glint_device *gdev)
 {
+	struct drm_encoder *encoder;
 	int i;
 
 	drm_mode_config_init(gdev->ddev);
@@ -20,6 +21,12 @@ int glint_modeset_init(struct glint_device *gdev)
 	/* allocate crtcs */
 	for (i = 0; i < gdev->num_crtc; i++) {
 		glint_crtc_init(gdev->ddev, i);
+	}
+
+	encoder = glint_dac_init(gdev->ddev);
+	if (!encoder) {
+		GLINT_ERROR("glint_dac_init failed\n");
+		return -1;
 	}
 
 	return 0;
