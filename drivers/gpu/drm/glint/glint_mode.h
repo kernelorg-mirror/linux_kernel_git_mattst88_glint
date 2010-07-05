@@ -7,12 +7,15 @@
 #define GLINT_MAX_FB_HEIGHT 4096
 #define GLINT_MAX_FB_WIDTH 4096
 
+#define GLINT_DPMS_CLEARED (-1)
+
 #define to_glint_crtc(x) container_of(x, struct glint_crtc, base)
 
 struct glint_crtc {
 	struct drm_crtc			base;
 	u8				lut_r[256], lut_g[256], lut_b[256];
 	int				crtc_id;
+	int				last_dpms;
 	bool				enabled;
 };
 

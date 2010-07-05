@@ -21,6 +21,13 @@
 #define RREG32(reg) ioread32(((void __iomem *)gdev->rmmio) + (reg))
 #define WREG32(reg, v) iowrite32(v, ((void __iomem *)gdev->rmmio) + (reg))
 
+#define WREG_DAC(reg, v)					\
+	do {							\
+		WREG8(PM3RD_IndexHigh, ((reg) >> 8) & 0xff);	\
+		WREG8(PM3RD_IndexLow, (reg) & 0xff);		\
+		WREG8(PM3RD_IndexedData, (v));			\
+	} while (0)
+
 #define MB (1024 * 1024)
 
 #include "glint.h"
