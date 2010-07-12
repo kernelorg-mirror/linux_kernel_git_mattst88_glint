@@ -30,4 +30,8 @@ struct glint_encoder {
 	int				last_dpms;
 };
 
+struct glint_connector {
+	struct drm_connector		base;
+};
+
 #endif				/* __GLINT_MODE_H__ */

@@ -8,6 +8,7 @@
 int glint_modeset_init(struct glint_device *gdev)
 {
 	struct drm_encoder *encoder;
+	struct drm_connector *connector;
 	int i;
 
 	drm_mode_config_init(gdev->ddev);
@@ -26,6 +27,12 @@ int glint_modeset_init(struct glint_device *gdev)
 	encoder = glint_dac_init(gdev->ddev);
 	if (!encoder) {
 		GLINT_ERROR("glint_dac_init failed\n");
+		return -1;
+	}
+
+	connector = glint_vga_init(gdev->ddev);
+	if (!connector) {
+		GLINT_ERROR("glint_vga_init failed\n");
 		return -1;
 	}
 

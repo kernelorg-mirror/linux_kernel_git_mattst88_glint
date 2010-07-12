@@ -61,4 +61,7 @@ int glint_driver_unload(struct drm_device *dev);
 extern struct drm_ioctl_desc glint_ioctls[];
 extern int glint_max_ioctl;
 
+				/* glint_vga.c */
+struct drm_connector *glint_vga_init(struct drm_device *dev);
+
 #endif				/* __GLINT_DRV_H__ */
