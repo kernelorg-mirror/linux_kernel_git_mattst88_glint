@@ -36,6 +36,8 @@ int glint_modeset_init(struct glint_device *gdev)
 		return -1;
 	}
 
+	drm_mode_connector_attach_encoder(connector, encoder);
+
 	return 0;
 }
 
