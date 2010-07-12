@@ -6,35 +6,19 @@
 
 #include <video/pm3fb.h>
 
-static u32 glint_vram_init_size(struct glint_device *gdev)
+static u32 glint_vram_size(struct glint_device *gdev)
 {
-	char __iomem *vram;
-	unsigned i;
 	u32 tempBypass = RREG32(PM3MemBypassWriteMask);
 	u32 temp1, temp2;
 	u32 memsize = 0;
-
-	/* work out accessible VRAM */
-	gdev->mc.aper_base = pci_resource_start(gdev->ddev->pdev, 1);
-	gdev->mc.aper_size = pci_resource_len(gdev->ddev->pdev, 1);
-
-	vram = ioremap(gdev->mc.aper_base, gdev->mc.aper_size);
-	if (!vram) {
-		GLINT_ERROR("Unable to ioremap %lu MB of VRAM. Retrying...\n", (unsigned long)gdev->mc.aper_size / MB);
-		gdev->mc.aper_size /= 2;
-		ioremap(gdev->mc.aper_base, gdev->mc.aper_size);
-		if (!vram) {
-			GLINT_ERROR("Unable to ioremap %lu MB of VRAM. Bailing out.\n", (unsigned long)gdev->mc.aper_size / MB);
-			return 0;
-		}
-		GLINT_INFO("ioremapped %lu MB of VRAM.\n", (unsigned long)gdev->mc.aper_size / MB);
-	}
+	unsigned i;
+	char __iomem *vram = gdev->mc.vram;
 
 	WREG32(PM3MemBypassWriteMask, 0xffffffff);
 
 #define TEST_PATTERN 0x00345678
 	for (i = 0; i < 32; i++) {
-		iowrite32(i * TEST_PATTERN, vram + (i * MB));
+		iowrite32(i * TEST_PATTERN, gdev->mc.vram + (i * MB));
 		mb();
 		temp1 = ioread32(vram + (i * MB));
 
@@ -69,9 +53,38 @@ static u32 glint_vram_init_size(struct glint_device *gdev)
 	GLINT_INFO("Second pass detected %u MB of VRAM\n", memsize + 1);
 
 	WREG32(PM3MemBypassWriteMask, tempBypass);
-	iounmap(vram);
 
 	return (memsize + 1) * MB;
+}
+
+static int glint_vram_init(struct glint_device *gdev)
+{
+	/* work out accessible VRAM */
+	gdev->mc.aper_base = pci_resource_start(gdev->ddev->pdev, 1);
+	gdev->mc.aper_size = pci_resource_len(gdev->ddev->pdev, 1);
+
+	gdev->mc.vram = ioremap(gdev->mc.aper_base, gdev->mc.aper_size);
+	if (!gdev->mc.vram) {
+		GLINT_ERROR("Unable to ioremap %lu MB of VRAM. Retrying...\n", (unsigned long)gdev->mc.aper_size / MB);
+		gdev->mc.aper_size /= 2;
+		ioremap(gdev->mc.aper_base, gdev->mc.aper_size);
+		if (!gdev->mc.vram) {
+			GLINT_ERROR("Unable to ioremap %lu MB of VRAM. Bailing out.\n", (unsigned long)gdev->mc.aper_size / MB);
+			return -1;
+		}
+		GLINT_INFO("ioremapped %lu MB of VRAM.\n", (unsigned long)gdev->mc.aper_size / MB);
+	}
+	gdev->mc.vram_size = glint_vram_size(gdev);
+
+	return 0;
+}
+
+static void glint_vram_fini(struct glint_device *gdev)
+{
+	iounmap(gdev->rmmio);
+	gdev->rmmio = NULL;
+	iounmap(gdev->mc.vram);
+	gdev->mc.vram = NULL;
 }
 
 int glint_device_init(struct glint_device *gdev,
@@ -79,6 +92,8 @@ int glint_device_init(struct glint_device *gdev,
 		      struct pci_dev *pdev,
 		      uint32_t flags)
 {
+	int ret;
+
 	gdev->dev = &pdev->dev;
 	gdev->ddev = ddev;
 	gdev->pdev = pdev;
@@ -97,19 +112,19 @@ int glint_device_init(struct glint_device *gdev,
 #endif
 
 	gdev->rmmio = ioremap(gdev->rmmio_base, gdev->rmmio_size);
-	if (gdev->rmmio == NULL) {
+	if (gdev->rmmio == NULL)
 		return -ENOMEM;
-	}
 	GLINT_INFO("register mmio base: 0x%08X\n", (uint32_t)gdev->rmmio_base);
 	GLINT_INFO("register mmio size: %u\n", (unsigned)gdev->rmmio_size);
 
-	gdev->mc.vram_size = glint_vram_init_size(gdev);
+	ret = glint_vram_init(gdev);
+	if (ret)
+		return ret;
 
 	return 0;
 }
 
 void glint_device_fini(struct glint_device *gdev)
 {
-	iounmap(gdev->rmmio);
-	gdev->rmmio = NULL;
+	glint_vram_fini(gdev);
 }
