@@ -130,6 +130,11 @@ config DRM_I915_KMS
 config DRM_GLINT
 	tristate "Permedia (GLint) 3/4 driver"
 	depends on DRM && AGP
+	select FB_CFB_FILLRECT
+	select FB_CFB_COPYAREA
+	select FB_CFB_IMAGEBLIT
+	select DRM_KMS_HELPER
+	select DRM_TTM
 
 config DRM_MGA
 	tristate "Matrox g200/g400"
