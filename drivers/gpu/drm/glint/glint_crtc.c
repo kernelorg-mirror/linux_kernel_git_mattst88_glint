@@ -167,3 +167,25 @@ void glint_crtc_init(struct drm_device *dev, int index)
 
 	drm_crtc_helper_add(&glint_crtc->base, &glint_helper_funcs);
 }
+
+/** Sets the color ramps on behalf of fbcon */
+void glint_crtc_fb_gamma_set(struct drm_crtc *crtc, u16 red, u16 green,
+			     u16 blue, int regno)
+{
+	struct glint_crtc *glint_crtc = to_glint_crtc(crtc);
+
+	glint_crtc->lut_r[regno] = red;
+	glint_crtc->lut_g[regno] = green;
+	glint_crtc->lut_b[regno] = blue;
+}
+
+/** Gets the color ramps on behalf of fbcon */
+void glint_crtc_fb_gamma_get(struct drm_crtc *crtc, u16 *red, u16 *green,
+			     u16 *blue, int regno)
+{
+	struct glint_crtc *glint_crtc = to_glint_crtc(crtc);
+
+	*red = glint_crtc->lut_r[regno];
+	*green = glint_crtc->lut_g[regno];
+	*blue = glint_crtc->lut_b[regno];
+}

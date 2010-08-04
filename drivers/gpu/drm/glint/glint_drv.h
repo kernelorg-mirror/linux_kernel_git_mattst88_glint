@@ -33,6 +33,10 @@
 #include "glint.h"
 
 				/* glint_crtc.c */
+void glint_crtc_fb_gamma_set(struct drm_crtc *crtc, u16 red, u16 green,
+			     u16 blue, int regno);
+void glint_crtc_fb_gamma_get(struct drm_crtc *crtc, u16 *red, u16 *green,
+			     u16 *blue, int regno);
 void glint_crtc_init(struct drm_device *dev, int index);
 
 				/* glint_dac.c */
@@ -49,6 +53,15 @@ void glint_device_fini(struct glint_device *gdev);
 int glint_modeset_init(struct glint_device *gdev);
 void glint_modeset_fini(struct glint_device *gdev);
 
+				/* glint_fbdev.c */
+int glint_fbdev_init(struct glint_device *gdev);
+void glint_fbdev_fini(struct glint_device *gdev);
+
+				/* glint_framebuffer.c */
+int glint_framebuffer_init(struct drm_device *dev,
+			   struct glint_framebuffer *gfb,
+			   struct drm_mode_fb_cmd *mode_cmd);
+
 				/* glint_irq.c */
 void glint_driver_irq_preinstall(struct drm_device *dev);
 int glint_driver_irq_postinstall(struct drm_device *dev);
@@ -61,7 +74,14 @@ int glint_driver_unload(struct drm_device *dev);
 extern struct drm_ioctl_desc glint_ioctls[];
 extern int glint_max_ioctl;
 
+				/* glint_ttm.c */
+extern struct ttm_bo_driver glint_bo_driver;
+
 				/* glint_vga.c */
 struct drm_connector *glint_vga_init(struct drm_device *dev);
+
+				/* init_ttm.c */
+void generic_ttm_global_release(struct glint_mman *ttm);
+int generic_ttm_global_init(struct glint_mman *ttm);
 
 #endif				/* __GLINT_DRV_H__ */
