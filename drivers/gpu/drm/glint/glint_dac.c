@@ -26,7 +26,7 @@ static void glint_dac_dpms(struct drm_encoder *encoder, int mode)
 		WREG_DAC(PM3RD_DACControl, PM3RD_DACControl_DAC_POWER_OFF);
 		break;
 	case DRM_MODE_DPMS_ON:
-		WREG_DAC(PM3RD_DACControl, PM3RD_DACControl_DAC_POWER_OFF);
+		WREG_DAC(PM3RD_DACControl, PM3RD_DACControl_DAC_POWER_ON);
 		break;
 	}
 }
@@ -42,7 +42,42 @@ static void glint_dac_mode_set(struct drm_encoder *encoder,
 			       struct drm_display_mode *mode,
 			       struct drm_display_mode *adjusted_mode)
 {
+	struct drm_device *dev = encoder->dev;
+	struct glint_device *gdev = dev->dev_private;
+	int bpp = encoder->crtc->fb->bits_per_pixel;
+	u8 uninitialized_var(pixelsize);
+	u8 uninitialized_var(colorformat);
+	u8 misccontrol = PM3RD_MiscControl_HIGHCOLOR_RES_ENABLE;
 
+	switch (bpp) {
+	case 8:
+		pixelsize = PM3RD_PixelSize_8_BIT_PIXELS;
+		colorformat = PM3RD_ColorFormat_CI8_COLOR | PM3RD_ColorFormat_COLOR_ORDER_BLUE_LOW;
+		break;
+	case 16:
+		pixelsize = PM3RD_PixelSize_16_BIT_PIXELS;
+		colorformat = PM3RD_ColorFormat_COLOR_ORDER_BLUE_LOW | PM3RD_ColorFormat_LINEAR_COLOR_EXT_ENABLE;
+		if (encoder->crtc->fb->depth == 15)
+			colorformat |= PM3RD_ColorFormat_5551_FRONT_COLOR;
+		else
+			colorformat |= PM3RD_ColorFormat_565_FRONT_COLOR;
+		misccontrol |= PM3RD_MiscControl_DIRECTCOLOR_ENABLE;
+		break;
+	case 32:
+		pixelsize = PM3RD_PixelSize_32_BIT_PIXELS;
+		colorformat = PM3RD_ColorFormat_8888_COLOR | PM3RD_ColorFormat_COLOR_ORDER_BLUE_LOW;
+		misccontrol |= PM3RD_MiscControl_DIRECTCOLOR_ENABLE;
+		break;
+	default:
+		GLINT_ERROR("%s: Unsupported depth %d\n", __func__, bpp);
+		return;
+	}
+
+	WREG_DAC(PM3RD_SyncControl, 0);
+	WREG_DAC(PM3RD_DACControl, PM3RD_DACControl_DAC_POWER_ON);
+	WREG_DAC(PM3RD_PixelSize, pixelsize);
+	WREG_DAC(PM3RD_ColorFormat, colorformat);
+	WREG_DAC(PM3RD_MiscControl, misccontrol);
 }
 
 static void glint_dac_prepare(struct drm_encoder *encoder)
@@ -52,7 +87,7 @@ static void glint_dac_prepare(struct drm_encoder *encoder)
 
 static void glint_dac_commit(struct drm_encoder *encoder)
 {
-	glint_dac_dpms(encoder, DRM_MODE_DPMS_ON);
+	/* DAC turned back on in glint_dac_mode_set() */
 }
 
 void glint_encoder_destroy(struct drm_encoder *encoder)

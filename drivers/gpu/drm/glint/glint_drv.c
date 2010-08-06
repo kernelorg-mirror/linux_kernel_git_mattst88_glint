@@ -65,7 +65,6 @@ static struct drm_driver driver = {
 static int __init
 glint_init(void)
 {
-	printk(KERN_INFO "Hello, GLint\n");
 	driver.num_ioctls = glint_max_ioctl;
 
 	return drm_init(&driver);
@@ -74,7 +73,6 @@ glint_init(void)
 static void __exit
 glint_exit(void)
 {
-	printk(KERN_INFO "Bye, GLint\n");
 	drm_exit(&driver);
 }
 
