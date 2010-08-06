@@ -175,9 +175,9 @@ int glint_fbdev_init(struct glint_device *gdev)
 	int bpp_sel = 32;
 	int ret;
 
-	/* select 8 bpp console on <= 32 MB cards */
+	/* select 16 bpp console on <= 32 MB cards */
 	if (gdev->mc.vram_size <= (32 * MB))
-		bpp_sel = 8;
+		bpp_sel = 16;
 
 	gfbdev = kzalloc(sizeof(struct glint_fbdev), GFP_KERNEL);
 	if (!gfbdev)
