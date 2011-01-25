@@ -15,7 +15,7 @@ static struct pci_device_id pciidlist[] = {
 static int __devinit
 glint_pci_probe(struct pci_dev *pdev, const struct pci_device_id *ent)
 {
-	return drm_get_dev(pdev, ent, &driver);
+	return drm_get_pci_dev(pdev, ent, &driver);
 }
 
 static void
@@ -35,8 +35,6 @@ static struct drm_driver driver = {
 	.irq_uninstall = glint_driver_irq_uninstall,
 	.irq_handler = glint_driver_irq_handler,
 	.reclaim_buffers = drm_core_reclaim_buffers,
-	.get_map_ofs = drm_core_get_map_ofs,
-	.get_reg_ofs = drm_core_get_reg_ofs,
 	.ioctls = glint_ioctls,
 	.fops = {
 		.owner = THIS_MODULE,

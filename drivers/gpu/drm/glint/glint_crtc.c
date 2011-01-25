@@ -319,7 +319,7 @@ static void glint_crtc_commit(struct drm_crtc *crtc)
 }
 
 static void glint_crtc_gamma_set(struct drm_crtc *crtc, u16 *red, u16 *green,
-				  u16 *blue, uint32_t size)
+				  u16 *blue, uint32_t start, uint32_t size)
 {
 	struct glint_crtc *glint_crtc = to_glint_crtc(crtc);
 	int i;

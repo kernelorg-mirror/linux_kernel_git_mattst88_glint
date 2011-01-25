@@ -12,7 +12,7 @@
 
 #define DRM_FILE_PAGE_OFFSET (0x100000000ULL >> PAGE_SHIFT)
 struct glint_mman {
-	struct ttm_global_reference	mem_global_ref;
+	struct drm_global_reference	mem_global_ref;
 	struct ttm_bo_global_ref	bo_global_ref;
 	struct ttm_bo_device		bdev;
 };

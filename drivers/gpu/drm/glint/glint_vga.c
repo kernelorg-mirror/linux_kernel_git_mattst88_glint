@@ -39,7 +39,8 @@ struct drm_encoder *glint_connector_best_encoder(struct drm_connector *connector
 	return NULL;
 }
 
-static enum drm_connector_status glint_vga_detect(struct drm_connector *connector)
+static enum drm_connector_status glint_vga_detect(struct drm_connector *connector,
+						  bool force)
 {
 	return connector_status_connected;
 }
