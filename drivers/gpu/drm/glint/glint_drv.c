@@ -68,12 +68,6 @@ static struct drm_driver driver = {
 		.poll = drm_poll,
 		.fasync = drm_fasync,
 	},
-	.pci_driver = {
-		.name = DRIVER_NAME,
-		.id_table = pciidlist,
-		.probe = glint_pci_probe,
-		.remove = glint_pci_remove,
-	},
 
 	.name = DRIVER_NAME,
 	.desc = DRIVER_DESC,
@@ -83,18 +77,25 @@ static struct drm_driver driver = {
 	.patchlevel = DRIVER_PATCHLEVEL,
 };
 
+static struct pci_driver glint_pci_driver = {
+	.name = DRIVER_NAME,
+	.id_table = pciidlist,
+	.probe = glint_pci_probe,
+	.remove = glint_pci_remove,
+};
+
 static int __init
 glint_init(void)
 {
 	driver.num_ioctls = glint_max_ioctl;
 
-	return drm_init(&driver);
+	return drm_pci_init(&driver, &glint_pci_driver);
 }
 
 static void __exit
 glint_exit(void)
 {
-	drm_exit(&driver);
+	drm_pci_exit(&driver, &glint_pci_driver);
 }
 
 module_init(glint_init);
